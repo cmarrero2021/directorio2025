@@ -1,4 +1,19 @@
-const socket = new WebSocket(import.meta.env.VITE_WS_URL);
+const resolveWebSocketUrl = (configuredUrl) => {
+  const url = (configuredUrl || '/ws').trim();
+
+  if (/^wss?:\/\//i.test(url)) return url;
+
+  if (/^https?:\/\//i.test(url)) {
+    return url.replace(/^http:/i, 'ws:').replace(/^https:/i, 'wss:');
+  }
+
+  const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+  const path = url.startsWith('/') ? url : `/${url}`;
+
+  return `${protocol}//${window.location.host}${path}`;
+};
+
+const socket = new WebSocket(resolveWebSocketUrl(import.meta.env.VITE_WS_URL));
 
 // Evento cuando la conexión se establece
 socket.onopen = () => {

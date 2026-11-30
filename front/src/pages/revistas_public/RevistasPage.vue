@@ -295,7 +295,13 @@
                         Object.entries(selectedRevista).filter(([key]) => !['portada', 'resumen', 'id'].includes(key))
                       )).length / 2)" class="q-mb-sm">
                         <div class="etq">{{ key.toUpperCase().replace(/_/g, ' ') }}</div>
-                        <div class="contenido">{{ value ?? '' }}</div>
+                        <div v-if="key === 'url' && getPublicationUrl(value)" class="contenido">
+                          <a :href="getPublicationUrl(value)" target="_blank" rel="noopener noreferrer" class="publication-url">
+                            {{ value }}
+                            <q-icon name="open_in_new" size="xs" aria-hidden="true" />
+                          </a>
+                        </div>
+                        <div v-else class="contenido">{{ value ?? '' }}</div>
                       </div>
                     </template>
                   </div>
@@ -308,7 +314,13 @@
                         Object.entries(selectedRevista).filter(([key]) => !['portada', 'resumen', 'id'].includes(key))
                       )).length / 2)" class="q-mb-sm">
                         <div class="etq">{{ key.toUpperCase().replace(/_/g, ' ') }}</div>
-                        <div class="contenido">{{ value ?? '' }}</div>
+                        <div v-if="key === 'url' && getPublicationUrl(value)" class="contenido">
+                          <a :href="getPublicationUrl(value)" target="_blank" rel="noopener noreferrer" class="publication-url">
+                            {{ value }}
+                            <q-icon name="open_in_new" size="xs" aria-hidden="true" />
+                          </a>
+                        </div>
+                        <div v-else class="contenido">{{ value ?? '' }}</div>
                       </div>
                     </template>
                   </div>
@@ -370,6 +382,19 @@ const pagination = ref({
 });
 const dialogVisible = ref(false);
 const selectedRevista = ref(null);
+
+const getPublicationUrl = (value) => {
+  const url = String(value ?? '').trim();
+
+  if (!url) return null;
+
+  try {
+    const normalizedUrl = new URL(/^https?:\/\//i.test(url) ? url : `https://${url}`);
+    return ['http:', 'https:'].includes(normalizedUrl.protocol) ? normalizedUrl.href : null;
+  } catch {
+    return null;
+  }
+};
 
 // Opciones originales
 const areasConocimiento = ref([]);
@@ -754,6 +779,16 @@ const exportToPdf = async () => {
 
 .contenido {
   font-size: 10px;
+}
+
+.publication-url {
+  color: #1976d2;
+  text-decoration: underline;
+  overflow-wrap: anywhere;
+}
+
+.publication-url:hover {
+  color: #0d47a1;
 }
 
 .q-field {
